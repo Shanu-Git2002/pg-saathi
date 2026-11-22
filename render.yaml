@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: pg-saathi
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/data
+    envVars:
+      - key: DATABASE_URL
+        sync: false
