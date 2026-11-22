@@ -29,7 +29,9 @@ const MIME = {
   ".webmanifest": "application/manifest+json",
   ".png": "image/png",
   ".jpg": "image/jpeg",
-  ".ico": "image/x-icon"
+  ".ico": "image/x-icon",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml"
 };
 
 const clean = (v, max) => String(v ?? "").trim().slice(0, max);
