@@ -37,6 +37,14 @@ async function init() {
       edited_at BIGINT
     );
     CREATE INDEX IF NOT EXISTS reviews_pg_idx ON reviews(pg_id);
+    CREATE TABLE IF NOT EXISTS reports (
+      id TEXT PRIMARY KEY,
+      review_id TEXT NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+      uid TEXT DEFAULT '',
+      reason TEXT DEFAULT '',
+      created_at BIGINT
+    );
+    ALTER TABLE reviews ADD COLUMN IF NOT EXISTS hidden BOOLEAN DEFAULT FALSE;
   `);
 }
 
@@ -59,7 +67,7 @@ function revRow(r) {
 async function getData() {
   const [p, r] = await Promise.all([
     pool.query("SELECT * FROM pgs"),
-    pool.query("SELECT * FROM reviews")
+    pool.query("SELECT * FROM reviews WHERE NOT hidden")
   ]);
   const pgs = {}, reviews = {};
   for (const row of p.rows) pgs[row.id] = pgRow(row);
@@ -105,4 +113,24 @@ async function upsertReview(rev) {
   return id;
 }
 
-module.exports = { init, getData, hasPg, addPg, upsertReview, _pool: pool };
+const HIDE_AFTER_REPORTS = 5;
+
+async function addReport(reviewId, uid, reason) {
+  const rev = await pool.query("SELECT 1 FROM reviews WHERE id=$1", [reviewId]);
+  if (!rev.rowCount) return { ok: false, error: "review-not-found" };
+  if (uid) {
+    const dup = await pool.query("SELECT 1 FROM reports WHERE review_id=$1 AND uid=$2", [reviewId, uid]);
+    if (dup.rowCount) return { ok: true, duplicate: true };
+  }
+  await pool.query(
+    "INSERT INTO reports (id, review_id, uid, reason, created_at) VALUES ($1,$2,$3,$4,$5)",
+    [newId(), reviewId, uid, reason, Date.now()]
+  );
+  const count = await pool.query("SELECT COUNT(*)::int AS n FROM reports WHERE review_id=$1", [reviewId]);
+  if (count.rows[0].n >= HIDE_AFTER_REPORTS) {
+    await pool.query("UPDATE reviews SET hidden=TRUE WHERE id=$1", [reviewId]);
+  }
+  return { ok: true };
+}
+
+module.exports = { init, getData, hasPg, addPg, upsertReview, addReport, _pool: pool };

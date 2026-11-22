@@ -127,6 +127,17 @@ const server = http.createServer(async (req, res) => {
       const id = await store.upsertReview(rev);
       return sendJSON(res, 200, { id });
     }
+    if (p === "/api/reports" && req.method === "POST") {
+      let body;
+      try { body = await readBody(req); } catch (_) { return sendJSON(res, 400, { error: "Invalid request" }); }
+      const REASONS = ["fake", "abuse", "spam", "wrong", "other"];
+      const reviewId = clean(body.reviewId, 40);
+      const reason = REASONS.includes(body.reason) ? body.reason : "other";
+      if (!reviewId) return sendJSON(res, 400, { error: "Invalid request" });
+      const result = await store.addReport(reviewId, clean(body.uid, 40), reason);
+      if (!result.ok) return sendJSON(res, 400, { error: "Ye review nahi mila." });
+      return sendJSON(res, 200, { ok: true });
+    }
     if (p.startsWith("/api/")) return sendJSON(res, 404, { error: "Not found" });
   } catch (err) {
     console.error("API error:", err.message);
@@ -134,7 +145,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   /* ---- static ---- */
-  let file = p === "/" ? "/index.html" : p;
+  let file = p === "/" ? "/index.html" : p === "/privacy" ? "/privacy.html" : p;
   file = path.normalize(file).replace(/^(\.\.[/\\])+/, "");
   const full = path.join(PUBLIC, file);
   if (!full.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }

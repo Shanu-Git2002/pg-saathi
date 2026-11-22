@@ -4,10 +4,11 @@ const fs = require("fs");
 const path = require("path");
 
 const DATA_FILE = path.join(__dirname, "data", "db.json");
-let db = { pgs: {}, reviews: {} };
+let db = { pgs: {}, reviews: {}, reports: {} };
 try { db = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); } catch (_) {}
 if (!db.pgs) db.pgs = {};
 if (!db.reviews) db.reviews = {};
+if (!db.reports) db.reports = {};
 fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 
 let saveTimer = null;
@@ -24,7 +25,11 @@ function save() {
 const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 
 async function init() {}
-async function getData() { return db; }
+async function getData() {
+  const reviews = {};
+  for (const [id, r] of Object.entries(db.reviews)) if (!r.hidden) reviews[id] = r;
+  return { pgs: db.pgs, reviews };
+}
 async function hasPg(id) { return !!db.pgs[id]; }
 async function addPg(pg) {
   const id = newId();
@@ -51,4 +56,15 @@ async function upsertReview(rev) {
   return id;
 }
 
-module.exports = { init, getData, hasPg, addPg, upsertReview };
+async function addReport(reviewId, uid, reason) {
+  if (!db.reviews[reviewId]) return { ok: false, error: "review-not-found" };
+  const dup = Object.values(db.reports).some(r => r.reviewId === reviewId && r.uid && r.uid === uid);
+  if (dup) return { ok: true, duplicate: true };
+  db.reports[newId()] = { reviewId, uid, reason, createdAt: Date.now() };
+  const n = Object.values(db.reports).filter(r => r.reviewId === reviewId).length;
+  if (n >= 5) db.reviews[reviewId].hidden = true;
+  save();
+  return { ok: true };
+}
+
+module.exports = { init, getData, hasPg, addPg, upsertReview, addReport };

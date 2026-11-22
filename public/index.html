@@ -244,6 +244,12 @@ nav.links a.active{color:var(--fg); background:var(--accent-soft)}
 .review:first-of-type{border-top:none; padding-top:2px}
 .review .who{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; font-size:13px; color:var(--muted)}
 .review .who b{color:var(--fg); font-size:14px}
+.report-btn{
+  margin-left:auto; background:none; border:none; color:var(--muted); font-size:12px;
+  padding:2px 6px; border-radius:7px; transition:color .18s, background .18s;
+}
+.report-btn:hover{color:var(--bad); background:var(--bad-soft)}
+.report-btn[disabled]{color:var(--muted); opacity:.7; cursor:default; background:none}
 .stars{color:var(--star); letter-spacing:1px}
 .review p{margin:6px 0 0}
 .review .rflags{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
@@ -546,7 +552,7 @@ dialog[open]::backdrop{animation:fadeIn .25s both}
         </div>
       </div>
     </div>
-    <p class="credit">PG Saathi — rehne walon ka sach, aane walon ki taakat.</p>
+    <p class="credit">PG Saathi — rehne walon ka sach, aane walon ki taakat. · <a href="/privacy" style="color:var(--muted)">Privacy Policy</a></p>
   </div>
 </footer>
 
@@ -602,6 +608,27 @@ dialog[open]::backdrop{animation:fadeIn .25s both}
     <div class="dlg-actions">
       <button type="button" class="btn" data-close>Cancel</button>
       <button type="submit" class="btn btn-primary" id="revSubmit">Review post karein</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="repDialog">
+  <form class="dlg-body" id="repForm" novalidate>
+    <h3>Review report karein</h3>
+    <p class="sub">Galat, jhootha ya nuksaandeh review ko flag karein. Zyada reports milne par review apne aap hat jata hai aur team use check karti hai.</p>
+    <div class="field">
+      <div class="flag-grid" style="grid-template-columns:1fr">
+        <label class="flag-opt"><input type="radio" name="repReason" value="fake"><span>Jhootha / fake review lagta hai</span></label>
+        <label class="flag-opt"><input type="radio" name="repReason" value="abuse"><span>Gaali-galoch ya personal attack hai</span></label>
+        <label class="flag-opt"><input type="radio" name="repReason" value="spam"><span>Spam ya advertisement hai</span></label>
+        <label class="flag-opt"><input type="radio" name="repReason" value="wrong"><span>Kisi aur PG ke baare mein hai</span></label>
+        <label class="flag-opt"><input type="radio" name="repReason" value="other"><span>Kuch aur</span></label>
+      </div>
+    </div>
+    <div class="form-err" id="repErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="repSubmit">Report bhejein</button>
     </div>
   </form>
 </dialog>
@@ -839,6 +866,9 @@ function renderDetail(){
             ${avg ? `<span class="stars" aria-label="${fmt1(avg)} out of 5">${stars(avg)}</span>` : ""}
             ${r.stay ? `<span>• raha: ${esc(r.stay)}</span>` : ""}
             ${r.createdAt ? `<span>• ${new Date(r.createdAt).toLocaleDateString("en-IN",{month:"short",year:"numeric"})}</span>` : ""}
+            ${r.uid !== uid ? (getReported().includes(rid)
+              ? `<button class="report-btn" disabled>✓ Reported</button>`
+              : `<button class="report-btn" data-rid="${esc(rid)}">⚑ Report</button>`) : ""}
           </div>
           <p>${esc(r.text)}</p>
           ${Array.isArray(r.flags) && r.flags.length ? `<div class="rflags">${r.flags.map(k => {
@@ -848,6 +878,8 @@ function renderDetail(){
       }).join("") : '<p style="color:var(--muted); margin:0">Is PG ka pehla review aap likh sakte hain.</p>'}
     </div>`;
   $("writeRevBtn").addEventListener("click", () => openRevDialog(mine ? mine[1] : null));
+  $("detailBody").querySelectorAll(".report-btn[data-rid]").forEach(b =>
+    b.addEventListener("click", () => openReportDialog(b.dataset.rid)));
   /* rating bars ko 0 se target tak animate karo */
   requestAnimationFrame(() => requestAnimationFrame(() => {
     document.querySelectorAll(".dim .bar i").forEach(el => { el.style.width = el.dataset.w; });
@@ -964,6 +996,38 @@ async function submitRev(e){
   }finally{ btn.disabled = false; }
 }
 
+/* ---------- reporting ---------- */
+let reportingRid = null;
+function getReported(){
+  try{ return JSON.parse(localStorage.getItem("pgs_reported") || "[]"); }catch(_){ return []; }
+}
+function openReportDialog(rid){
+  reportingRid = rid;
+  $("repErr").textContent = "";
+  $("repForm").reset();
+  $("repDialog").showModal();
+  lockScroll();
+}
+async function submitReport(e){
+  e.preventDefault();
+  const err = $("repErr"); err.textContent = "";
+  const checked = document.querySelector('input[name="repReason"]:checked');
+  if(!checked){ err.textContent = "Ek reason chuniye."; return; }
+  const btn = $("repSubmit"); btn.disabled = true;
+  try{
+    await api("/api/reports", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({reviewId: reportingRid, uid, reason: checked.value})});
+    try{
+      const list = getReported(); list.push(reportingRid);
+      localStorage.setItem("pgs_reported", JSON.stringify(list));
+    }catch(_){}
+    $("repDialog").close();
+    renderDetail();
+  }catch(ex){
+    err.textContent = ex.message || "Report nahi bheja ja saka — baad mein try karein.";
+  }finally{ btn.disabled = false; }
+}
+
 /* ---------- tabs & nav ---------- */
 function setTab(name){
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
@@ -987,7 +1051,8 @@ function wire(){
   $("pgForm").addEventListener("submit", submitPg);
   $("revForm").addEventListener("submit", submitRev);
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
-  ["pgDialog","revDialog"].forEach(id => $(id).addEventListener("close", unlockScroll));
+  ["pgDialog","revDialog","repDialog"].forEach(id => $(id).addEventListener("close", unlockScroll));
+  $("repForm").addEventListener("submit", submitReport);
   document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab)));
   $("searchBtn").addEventListener("click", () => {
     if(selectedPg) closeDetail(); else renderList();
