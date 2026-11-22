@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PG Saathi</title>
+<meta name="description" content="Sach bolne wale PG reviews — har city, har state. Deposit wapsi, safety, khaana, owner behavior.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#0F0B1E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* PG Saathi — committed dark violet look (matches the approved mockup) */
+:root{
+  --bg:#0F0B1E;
+  --bg-2:#141026;
+  --surface:#1A1430;
+  --surface-2:#221A3E;
+  --border:#2E2550;
+  --border-soft:#272045;
+  --fg:#F1EEFB;
+  --muted:#A79DCB;
+  --accent:#8B5CF6;
+  --accent-2:#A78BFA;
+  --accent-grad:linear-gradient(135deg,#8B5CF6,#C084FC);
+  --accent-soft:rgba(139,92,246,.16);
+  --star:#F2A33C;
+  --good:#34D399;  --good-soft:rgba(52,211,153,.14);
+  --warn:#FBBF24;  --warn-soft:rgba(251,191,36,.14);
+  --bad:#F87171;   --bad-soft:rgba(248,113,113,.14);
+  --blue:#60A5FA;  --blue-soft:rgba(96,165,250,.14);
+  --pink:#F472B6;  --pink-soft:rgba(244,114,182,.14);
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font-family:"Inter",system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.55;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+img{max-width:100%}
+[hidden]{display:none !important}
+h1,h2,h3{font-family:"Bricolage Grotesque","Inter",system-ui,sans-serif; text-wrap:balance; margin:0}
+button{font:inherit; cursor:pointer}
+input,select,textarea{font:inherit; color:var(--fg)}
+section{scroll-margin-top:84px}
+.wrap{
+  max-width:1120px; margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:40; background:var(--bg)}
+
+/* ---------- nav ---------- */
+header.app{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:30;
+  background:rgba(15,11,30,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border-soft);
+}
+.head-row{display:flex; align-items:center; gap:18px; padding-block:12px}
+.logo{display:flex; align-items:center; gap:10px; min-width:0}
+.logo-img{height:40px; width:auto; display:block}
+nav.links{display:flex; gap:4px; margin-left:8px}
+nav.links a{
+  color:var(--muted); text-decoration:none; font-size:14px; font-weight:600;
+  padding:8px 13px; border-radius:10px; display:flex; align-items:center; gap:7px;
+}
+nav.links a:hover{color:var(--fg); background:var(--surface)}
+nav.links a.active{color:var(--fg); background:var(--accent-soft)}
+.head-actions{margin-left:auto; display:flex; gap:10px; align-items:center}
+.avatar{
+  width:36px; height:36px; border-radius:50%; background:var(--surface-2);
+  border:1px solid var(--border); display:grid; place-items:center; color:var(--muted); flex:none;
+}
+@media (max-width:860px){ nav.links{display:none} }
+
+.btn{
+  border:1px solid var(--border); background:var(--surface); color:var(--fg);
+  border-radius:11px; padding:9px 16px; font-weight:600; font-size:14px;
+  transition:background .2s, transform .15s, box-shadow .25s, filter .2s, border-color .2s;
+}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:scale(.96)}
+.btn-primary{
+  background:var(--accent-grad); border:none; color:#fff;
+  box-shadow:0 4px 18px rgba(139,92,246,.35);
+}
+.btn-primary:hover{filter:brightness(1.08); background:var(--accent-grad); transform:translateY(-1px); box-shadow:0 8px 26px rgba(139,92,246,.5)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
+
+.banner{
+  background:var(--warn-soft); color:var(--fg); border:1px solid var(--border);
+  border-radius:12px; padding:10px 14px; margin-block:14px 0; font-size:14px;
+}
+
+/* ---------- hero (full-bleed photo right, content overlays) ---------- */
+.hero-zone{
+  position:relative; overflow:hidden;
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(139,92,246,.20), transparent 60%),
+    radial-gradient(600px 300px at 0% 110%, rgba(192,132,252,.10), transparent 60%),
+    var(--bg);
+}
+.hero-bg-wrap{position:absolute; top:0; right:0; width:62%; max-width:980px; height:100%}
+.hero-bg-wrap img{width:100%; height:100%; object-fit:cover; object-position:center top; display:block}
+.hero-bg-wrap::after{
+  content:""; position:absolute; inset:0;
+  background:
+    linear-gradient(90deg, #0F0B1E 0%, rgba(15,11,30,.72) 16%, rgba(15,11,30,0) 45%),
+    linear-gradient(180deg, rgba(15,11,30,0) 40%, rgba(15,11,30,.55) 74%, #0F0B1E 98%);
+}
+.hero-zone .wrap{position:relative; z-index:1}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:7px;
+  border:1px solid var(--border); background:rgba(26,20,48,.75);
+  color:var(--accent-2); font-size:12.5px; font-weight:600;
+  border-radius:999px; padding:6px 14px; margin-bottom:16px;
+}
+.hero-text{max-width:600px; padding-block:52px 28px}
+.hero-text h2{font-size:clamp(30px, 4.6vw, 46px); font-weight:800; line-height:1.12}
+.hero-text .grad{
+  background:linear-gradient(90deg,#A78BFA,#E879F9); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero-text p{color:var(--muted); max-width:52ch; margin:16px 0 0; font-size:16px}
+#findpg{scroll-margin-top:90px}
+@media (max-width:760px){
+  .hero-bg-wrap{position:relative; width:auto; height:190px; margin-inline:16px; border-radius:14px; overflow:hidden}
+  .hero-bg-wrap::after{background:linear-gradient(180deg, rgba(15,11,30,0) 55%, rgba(15,11,30,.55))}
+  .hero-text{padding-block:22px 20px}
+}
+
+/* ---------- search panel ---------- */
+.search-panel{
+  background:rgba(26,20,48,.82); border:1px solid var(--border);
+  border-radius:18px; padding:16px; margin-block:4px 8px;
+  box-shadow:0 12px 40px rgba(0,0,0,.3);
+  backdrop-filter:blur(8px);
+}
+.tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px}
+.tab{
+  display:flex; align-items:center; gap:7px;
+  background:none; border:none; color:var(--muted); font-weight:600; font-size:14px;
+  padding:8px 14px; border-radius:11px;
+}
+.tab:hover{color:var(--fg); background:var(--surface-2)}
+.tab.active{background:var(--accent-grad); color:#fff; box-shadow:0 3px 14px rgba(139,92,246,.35)}
+.search-row{display:flex; gap:9px; flex-wrap:wrap}
+.search-field{
+  flex:2 1 240px; min-width:0; display:flex; align-items:center; gap:9px;
+  border:1px solid var(--border); background:var(--bg-2); border-radius:12px; padding:0 13px;
+}
+.search-field svg{flex:none; color:var(--muted)}
+.search-field input{
+  flex:1; min-width:0; background:none; border:none; padding:11px 0; outline:none;
+}
+.search-row select{
+  flex:1 1 150px; min-width:0;
+  border:1px solid var(--border); background:var(--bg-2); border-radius:12px; padding:11px 10px;
+}
+#searchBtn{flex:0 1 auto; padding-inline:22px}
+
+/* ---------- stats ---------- */
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; padding-block:18px 6px}
+.stat{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:14px;
+  padding:14px 16px; display:flex; align-items:center; gap:13px;
+}
+.stat-ic{
+  width:42px; height:42px; border-radius:12px; display:grid; place-items:center; flex:none;
+}
+.stat-img{height:48px; width:auto; flex:none; border-radius:12px}
+.ic-violet{background:var(--accent-soft); color:var(--accent-2)}
+.ic-blue{background:var(--blue-soft); color:var(--blue)}
+.ic-pink{background:var(--pink-soft); color:var(--pink)}
+.ic-green{background:var(--good-soft); color:var(--good)}
+.stat b{display:block; font-size:19px; font-variant-numeric:tabular-nums; line-height:1.2}
+.stat span{color:var(--muted); font-size:13px}
+
+/* ---------- cards grid ---------- */
+.section-pad{padding-block:14px 30px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px}
+.card{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:15px;
+  padding:17px; display:flex; flex-direction:column; gap:10px; text-align:left;
+  color:var(--fg); transition:border-color .2s, transform .22s, box-shadow .25s;
+  animation:fadeUp .45s both;
+}
+.card:hover{border-color:var(--accent); transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,.35), 0 4px 18px rgba(139,92,246,.18)}
+.card .top{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+.card h3{font-size:17px; font-weight:700; min-width:0}
+.card .loc{color:var(--muted); font-size:13px; margin-top:2px}
+.score-pill{
+  flex:none; min-width:48px; text-align:center; border-radius:10px; padding:5px 9px;
+  font-weight:700; font-size:15px; font-variant-numeric:tabular-nums;
+}
+.score-pill small{display:block; font-size:9.5px; font-weight:600; letter-spacing:.04em; opacity:.85}
+.sc-good{background:var(--good-soft); color:var(--good)}
+.sc-warn{background:var(--warn-soft); color:var(--warn)}
+.sc-bad{background:var(--bad-soft); color:var(--bad)}
+.sc-none{background:var(--surface-2); color:var(--muted)}
+.chips{display:flex; gap:6px; flex-wrap:wrap}
+.chip{
+  font-size:12px; border-radius:999px; padding:3px 11px; background:var(--surface-2); color:var(--muted);
+}
+.chip.flag{background:var(--bad-soft); color:var(--bad); font-weight:600}
+.chip.dep{background:var(--accent-soft); color:var(--accent-2); font-weight:600}
+.card .meta{display:flex; justify-content:space-between; color:var(--muted); font-size:13px; margin-top:auto}
+
+/* ---------- empty state ---------- */
+.empty{
+  border:1.5px dashed var(--accent); border-radius:18px;
+  background:rgba(139,92,246,.05);
+  padding:30px 24px; display:flex; gap:28px; align-items:center; flex-wrap:wrap;
+}
+.empty .art{flex:0 1 230px; min-width:170px; margin-inline:auto}
+.empty .txt{flex:1 1 300px; min-width:0}
+.empty h3{font-size:22px; margin-bottom:8px}
+.empty p{color:var(--muted); max-width:56ch; margin:0 0 16px}
+
+/* ---------- detail ---------- */
+.detail{padding-block:18px 30px}
+.back{background:none; border:none; color:var(--accent-2); font-weight:600; padding:0; margin-bottom:12px}
+.detail-head{display:flex; justify-content:space-between; gap:14px; align-items:flex-start; flex-wrap:wrap}
+.detail-head h2{font-size:26px; font-weight:800}
+.detail-head .loc{color:var(--muted)}
+.facts{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.panel{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:15px; padding:18px; margin-top:16px;
+}
+.panel h3{font-size:16px; margin-bottom:12px}
+.dim{display:grid; grid-template-columns:130px 1fr 44px; gap:10px; align-items:center; margin-bottom:9px; font-size:14px}
+.dim .bar{height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden}
+.dim .bar i{display:block; height:100%; border-radius:99px; width:0; transition:width .8s cubic-bezier(.25,.8,.3,1)}
+.dim .val{text-align:right; font-weight:600; font-variant-numeric:tabular-nums}
+.flags-list{display:flex; flex-direction:column; gap:7px}
+.flag-row{display:flex; justify-content:space-between; gap:10px; font-size:14px}
+.flag-row b{color:var(--bad); font-variant-numeric:tabular-nums}
+.review{border-top:1px solid var(--border-soft); padding-block:13px}
+.review:first-of-type{border-top:none; padding-top:2px}
+.review .who{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; font-size:13px; color:var(--muted)}
+.review .who b{color:var(--fg); font-size:14px}
+.stars{color:var(--star); letter-spacing:1px}
+.review p{margin:6px 0 0}
+.review .rflags{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+
+/* ---------- guides ---------- */
+.guides{background:var(--bg-2); border-top:1px solid var(--border-soft); padding-block:34px 38px}
+.guides h2{font-size:24px; font-weight:800; margin-bottom:6px}
+.guides .sub{color:var(--muted); margin:0 0 20px; max-width:62ch}
+.guide-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px}
+.guide{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:14px; padding:16px;
+}
+.guide .gi{
+  width:38px; height:38px; border-radius:11px; display:grid; place-items:center; margin-bottom:11px;
+}
+.guide h3{font-size:15px; margin-bottom:6px}
+.guide p{color:var(--muted); font-size:13.5px; margin:0}
+
+/* ---------- forms / dialogs ---------- */
+dialog{
+  border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--fg);
+  padding:0; width:min(560px, calc(100vw - 32px)); max-height:85vh;
+  overflow:hidden; /* sirf .dlg-body scroll kare — double scrollbar nahi */
+}
+dialog::backdrop{background:rgba(8,5,18,.65)}
+.dlg-body{padding:20px 20px 22px; overflow-y:auto; max-height:85vh}
+.dlg-body h3{font-size:19px; margin-bottom:4px}
+.dlg-body .sub{color:var(--muted); font-size:13px; margin:0 0 16px}
+.field{margin-bottom:13px}
+.field label{display:block; font-size:13px; font-weight:600; margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%; border:1px solid var(--border); background:var(--bg-2); border-radius:10px; padding:9px 11px;
+}
+.field textarea{min-height:84px; resize:vertical}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media (max-width:460px){.two{grid-template-columns:1fr}}
+.rate-row{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:9px}
+.rate-row span{font-size:14px}
+.rate-row .hint{display:block; font-size:11.5px; color:var(--muted)}
+.starpick{display:flex; gap:3px}
+.starpick button{
+  background:none; border:none; font-size:22px; line-height:1; padding:2px; color:var(--border);
+}
+.starpick button.on{color:var(--star)}
+.flag-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+@media (max-width:460px){.flag-grid{grid-template-columns:1fr}}
+.flag-opt{
+  display:flex; gap:8px; align-items:flex-start; font-size:13px;
+  border:1px solid var(--border); border-radius:10px; padding:8px 10px; background:var(--bg-2);
+}
+.flag-opt input{margin-top:2px; accent-color:var(--bad)}
+.dlg-actions{display:flex; gap:9px; justify-content:flex-end; margin-top:18px}
+.form-err{color:var(--bad); font-size:13px; margin-top:10px}
+.form-err:empty{display:none}
+
+/* ---------- footer ---------- */
+footer.help{
+  position:relative;
+  background:
+    radial-gradient(55% 150px at 12% 112%, rgba(139,92,246,.30), transparent 70%),
+    radial-gradient(45% 130px at 72% 118%, rgba(124,77,255,.22), transparent 70%),
+    radial-gradient(700px 300px at 10% 0%, rgba(139,92,246,.12), transparent 60%),
+    var(--bg-2);
+  border-top:1px solid var(--border-soft);
+  padding-block:30px calc(34px + env(safe-area-inset-bottom,0px));
+}
+.help-grid{display:flex; gap:24px; align-items:center; flex-wrap:wrap}
+.help-brand{display:flex; align-items:center; gap:14px; flex:0 1 auto}
+.help-ic{
+  width:54px; height:54px; border-radius:16px; background:var(--accent-soft); color:var(--accent-2);
+  display:grid; place-items:center; flex:none;
+}
+footer.help h3{font-size:20px; font-weight:800; line-height:1.25}
+.help-p{color:var(--muted); font-size:13.5px; flex:1 1 260px; min-width:220px; margin:0}
+.lines{display:flex; gap:12px; flex-wrap:wrap}
+.line{
+  background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px;
+  font-size:12.5px; color:var(--muted); min-width:235px;
+  display:flex; align-items:center; gap:12px;
+}
+.line-ic{height:44px; width:auto; flex:none}
+.contact-ic{
+  width:44px; height:44px; border-radius:12px; background:var(--accent-soft); color:var(--accent-2);
+  display:grid; place-items:center; flex:none;
+}
+.line-txt{flex:1; line-height:1.3}
+.line-txt b{display:block; font-size:18px; color:var(--fg); font-variant-numeric:tabular-nums; margin-top:3px}
+.call-ic{
+  width:38px; height:38px; border-radius:50%; background:var(--accent-soft); color:var(--accent-2);
+  display:grid; place-items:center; flex:none;
+}
+.credit{color:var(--muted); font-size:12.5px; margin-top:20px}
+
+/* ---------- motion ---------- */
+@keyframes fadeUp{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
+@keyframes dlgIn{from{opacity:0; transform:translateY(16px) scale(.96)}to{opacity:1; transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slowZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+.hero-text .eyebrow{animation:fadeUp .5s .05s both}
+.hero-text h2{animation:fadeUp .6s .16s both}
+.hero-text p{animation:fadeUp .6s .3s both}
+.search-panel{animation:fadeUp .6s .44s both}
+.stats .stat{animation:fadeUp .5s both}
+.stats .stat:nth-child(1){animation-delay:.55s}
+.stats .stat:nth-child(2){animation-delay:.63s}
+.stats .stat:nth-child(3){animation-delay:.71s}
+.stats .stat:nth-child(4){animation-delay:.79s}
+.hero-bg-wrap img{animation:slowZoom 22s ease-in-out infinite alternate; transform-origin:60% 40%}
+.empty .art{animation:bob 4.5s ease-in-out infinite}
+.empty{animation:fadeUp .5s both}
+.detail-head{animation:fadeUp .4s both}
+.detail .panel{animation:fadeUp .45s both}
+.detail .panel:nth-of-type(1){animation-delay:.07s}
+.detail .panel:nth-of-type(2){animation-delay:.14s}
+.detail .panel:nth-of-type(3){animation-delay:.21s}
+.guide{animation:fadeUp .5s both}
+.guide:nth-child(1){animation-delay:.05s}
+.guide:nth-child(2){animation-delay:.12s}
+.guide:nth-child(3){animation-delay:.19s}
+.guide:nth-child(4){animation-delay:.26s}
+.guide{transition:transform .22s, border-color .2s}
+.guide:hover{transform:translateY(-3px); border-color:var(--accent)}
+.stat{transition:transform .22s, border-color .2s}
+.stat:hover{transform:translateY(-2px); border-color:var(--accent)}
+.tab{transition:background .22s, color .18s, transform .15s}
+.tab:active{transform:scale(.95)}
+nav.links a{transition:background .2s, color .18s}
+.starpick button{transition:transform .13s, color .13s}
+.starpick button:hover{transform:scale(1.22)}
+.flag-opt{transition:border-color .18s, background .18s}
+.flag-opt:hover{border-color:var(--accent)}
+.call-ic,.contact-ic,.help-ic{transition:transform .2s}
+.line:hover .call-ic{transform:scale(1.1)}
+dialog[open]{animation:dlgIn .3s cubic-bezier(.2,.9,.3,1.15)}
+dialog[open]::backdrop{animation:fadeIn .25s both}
+.search-field,.search-row select{transition:border-color .2s, box-shadow .2s}
+.search-field:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important; animation:none !important}
+  html{scroll-behavior:auto}
+}
+@media (max-width:620px){
+  .dim{grid-template-columns:104px 1fr 40px}
+}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="wrap head-row">
+    <div class="logo">
+      <img src="/assets/logo.png" alt="PG Saathi" class="logo-img" width="496" height="104">
+    </div>
+    <nav class="links" aria-label="Main">
+      <a href="#top" class="active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 9-7 9 7v8a2 2 0 0 1-2 2h-4v-6h-6v6H5a2 2 0 0 1-2-2v-8Z"/></svg>Home</a>
+      <a href="#findpg"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find PG</a>
+      <a href="#guides"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4.5"/></svg>Safety</a>
+      <a href="#guides"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2V4Zm20 0h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8V4Z"/></svg>Guides</a>
+      <a href="#helpline"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg>Helpline</a>
+    </nav>
+    <div class="head-actions">
+      <button class="btn" id="installBtn" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg>
+        Install App
+      </button>
+      <button class="btn btn-primary" id="addPgBtn">+ Add PG</button>
+      <div class="avatar" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z"/></svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap" id="noticeArea"></div>
+
+  <section id="listView">
+    <div class="hero-zone">
+      <div class="hero-bg-wrap" aria-hidden="true">
+        <img src="/hero.jpg" alt="" width="1094" height="465">
+      </div>
+      <div class="wrap">
+        <div class="hero-text">
+          <span class="eyebrow">✦ Your Trusted PG Companion</span>
+          <h2>PG lene se pehle,<br>rehne walon ka <span class="grad">sach padhiye</span></h2>
+          <p>Khaana, safety, deposit, owner behavior — sab kuch real reviews mein. Students, job seekers aur ghar se door rehne walon ke liye banaya gaya ek trusted platform.</p>
+        </div>
+        <div class="search-panel" id="findpg">
+        <div class="tabs" role="tablist" aria-label="Quick filters">
+          <button class="tab active" data-tab="find">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Find PG</button>
+          <button class="tab" data-tab="top">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.3.9-4.5 4.3 1 6.2-5.5-3-5.5 3 1-6.2L3 9.5l6.3-.9L12 3Z"/></svg>
+            Top Rated</button>
+          <button class="tab" data-tab="near">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Near Me</button>
+          <button class="tab" data-tab="budget">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4m16 0-2-3H6L4 7m16 0v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7"/><path d="M15 12a3 3 0 1 1-6 0"/></svg>
+            Budget Friendly</button>
+        </div>
+        <div class="search-row">
+          <div class="search-field">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="q" placeholder="PG ka naam, area ya city khojein…" aria-label="Search">
+          </div>
+          <select id="fState" aria-label="State filter"><option value="">Sabhi states</option></select>
+          <select id="fGender" aria-label="Type filter">
+            <option value="">Sabhi types</option>
+            <option value="boys">Boys</option>
+            <option value="girls">Girls</option>
+            <option value="coed">Co-ed</option>
+          </select>
+          <select id="fSort" aria-label="Sort">
+            <option value="top">Top rated pehle</option>
+            <option value="deposit">Best deposit-wapsi</option>
+            <option value="budget">Kam rent pehle</option>
+            <option value="reviews">Sabse zyada reviews</option>
+            <option value="new">Naye pehle</option>
+          </select>
+          <button class="btn btn-primary" id="searchBtn">
+            Search
+          </button>
+        </div>
+        </div>
+
+        <div class="stats" id="statsRow"></div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="section-pad" id="listArea"></div>
+    </div>
+  </section>
+
+  <section class="wrap detail" id="detailView" hidden>
+    <button class="back" id="backBtn">&larr; Saare PG dekhein</button>
+    <div id="detailBody"></div>
+  </section>
+
+  <section class="guides" id="guides">
+    <div class="wrap">
+      <h2>PG lene se pehle — 4 zaroori checks</h2>
+      <p class="sub">Reviews ke saath-saath ye cheezein khud bhi verify karein. 10 minute ki mehnat mahino ki pareshani bacha sakti hai.</p>
+      <div class="guide-grid">
+        <div class="guide">
+          <div class="gi ic-violet"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h4M8 3h8l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3Z"/></svg></div>
+          <h3>Deposit ka likhit proof lein</h3>
+          <p>Deposit kitna hai, kab aur kaise wapas milega — message ya receipt par likhwa lein. Zubani waade ka koi mol nahi.</p>
+        </div>
+        <div class="guide">
+          <div class="gi ic-blue"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Raat mein area dekh kar aayein</h3>
+          <p>Din mein sab theek dikhta hai. 9–10 baje ke baad gali ki lighting, bheed aur mahaul khud dekhein.</p>
+        </div>
+        <div class="guide">
+          <div class="gi ic-pink"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg></div>
+          <h3>Current residents se baat karein</h3>
+          <p>Owner ke saamne nahi, alag se. Poochein: deposit wapas milta hai? Khaana roz aisa hi hai jo dikhaya?</p>
+        </div>
+        <div class="guide">
+          <div class="gi ic-green"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4.5"/></svg></div>
+          <h3>Notice period pehle clear karein</h3>
+          <p>Chhodne par kitne din ka notice? Beech mahine jaane par rent kat-ta hai? Ye sab pehle pooch lein.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="help" id="helpline">
+  <div class="wrap">
+    <div class="help-grid">
+      <div class="help-brand">
+        <div class="help-ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 18 0v4a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h3M3 12v4a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2H3"/></svg>
+        </div>
+        <h3>Akela mehsoos kar rahe hain?<br>Baat kijiye.</h3>
+      </div>
+      <p class="help-p">Ghar se door rehna, deposit ya rehne ki pareshaniyan — ye sab mental health par asar daalti hain. India mein ye sarkari helplines free hain, 24x7:</p>
+      <div class="lines">
+        <div class="line">
+          <img class="line-ic" src="/assets/help-manas.png" alt="">
+          <span class="line-txt">Tele-MANAS<br>(Govt. of India)<b>14416</b></span>
+          <span class="call-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg></span>
+        </div>
+        <div class="line">
+          <img class="line-ic" src="/assets/help-kiran.png" alt="">
+          <span class="line-txt">KIRAN Helpline<b>1800-599-0019</b></span>
+          <span class="call-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg></span>
+        </div>
+        <div class="line">
+          <span class="contact-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z"/></svg></span>
+          <span class="line-txt">PG Saathi Contact<b>+91 82184 81386</b></span>
+          <span class="call-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <p class="credit">PG Saathi — rehne walon ka sach, aane walon ki taakat.</p>
+  </div>
+</footer>
+
+<dialog id="pgDialog">
+  <form class="dlg-body" id="pgForm" novalidate>
+    <h3>Naya PG add karein</h3>
+    <p class="sub">Sirf wahi PG add karein jahan aap rahe hain ya jiske baare mein pakki jaankari hai.</p>
+    <div class="field"><label for="pName">PG ka naam *</label><input id="pName" required maxlength="80" placeholder="e.g. Shree Balaji Boys PG"></div>
+    <div class="two">
+      <div class="field"><label for="pState">State *</label><input id="pState" list="statesList" required maxlength="40" placeholder="e.g. Karnataka"></div>
+      <div class="field"><label for="pCity">City *</label><input id="pCity" required maxlength="40" placeholder="e.g. Bengaluru"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="pArea">Area / locality</label><input id="pArea" maxlength="60" placeholder="e.g. HSR Layout"></div>
+      <div class="field"><label for="pGender">Type *</label>
+        <select id="pGender" required>
+          <option value="">Choose…</option><option value="boys">Boys</option><option value="girls">Girls</option><option value="coed">Co-ed</option>
+        </select>
+      </div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="pRent">Rent (Rs / month)</label><input id="pRent" type="number" min="0" max="200000" placeholder="e.g. 8500"></div>
+      <div class="field"><label for="pDeposit">Deposit (Rs)</label><input id="pDeposit" type="number" min="0" max="500000" placeholder="e.g. 17000"></div>
+    </div>
+    <div class="field"><label for="pNotes">Kuch aur? (optional)</label><textarea id="pNotes" maxlength="300" placeholder="e.g. Wi-Fi included, khana 2 time, metro 5 min"></textarea></div>
+    <div class="form-err" id="pgErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">PG add karein</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="revDialog">
+  <form class="dlg-body" id="revForm" novalidate>
+    <h3 id="revTitle">Apna review likhein</h3>
+    <p class="sub">Aapka review bina naam ke dikhega — "Resident" ke roop mein. Imaandari se likhein, yahi kisi ka waqt aur paisa bachayega.</p>
+    <div id="rateRows"></div>
+    <div class="field" style="margin-top:14px">
+      <label>Red flags — jo aapke saath hua ho, tick karein</label>
+      <div class="flag-grid" id="flagGrid"></div>
+    </div>
+    <div class="field"><label for="rStay">Aap wahan kitna rahe?</label>
+      <select id="rStay">
+        <option value="">Batana nahi chahte</option>
+        <option value="&lt;3m">3 mahine se kam</option>
+        <option value="3-12m">3–12 mahine</option>
+        <option value="1y+">1 saal se zyada</option>
+      </select>
+    </div>
+    <div class="field"><label for="rText">Apne shabdon mein *</label><textarea id="rText" required maxlength="1200" placeholder="Deposit wapas mila ya nahi? Owner kaise baat karte hain? Kya aap kisi dost ko ye PG suggest karenge?"></textarea></div>
+    <div class="form-err" id="revErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="revSubmit">Review post karein</button>
+    </div>
+  </form>
+</dialog>
+
+<datalist id="statesList"></datalist>
+
+<script>
+"use strict";
+const STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Chandigarh","Jammu & Kashmir","Ladakh","Puducherry"];
+const DIMS = [
+  {k:"safety",  label:"Safety / Suraksha", hint:"Building, area, raat ko aana-jaana"},
+  {k:"deposit", label:"Deposit Wapsi",     hint:"Poora aur time par wapas mila?"},
+  {k:"food",    label:"Khaana",            hint:"Quality aur quantity"},
+  {k:"clean",   label:"Safai",             hint:"Kamra, bathroom, kitchen"},
+  {k:"owner",   label:"Owner Behavior",    hint:"Izzat se baat, problem par response"}
+];
+const FLAGS = [
+  {k:"deposit", label:"Deposit wapas nahi mila / bahut der se mila"},
+  {k:"hidden",  label:"Hidden charges nikale"},
+  {k:"behave",  label:"Owner / warden ka bura vyavhaar"},
+  {k:"unsafe",  label:"Area ya building unsafe lagi"},
+  {k:"water",   label:"Paani / bijli ki lagatar dikkat"},
+  {k:"food",    label:"Khaana kharab ya kam"},
+  {k:"privacy", label:"Privacy nahi — kamre mein bina puche aana"},
+  {k:"rules",   label:"Rules / rent achanak badal diye"}
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* anonymous per-device id */
+let uid = "u_anon";
+try{
+  uid = localStorage.getItem("pgsaathi_uid");
+  if(!uid){ uid = "u_" + Math.random().toString(36).slice(2,12); localStorage.setItem("pgsaathi_uid", uid); }
+}catch(_){ uid = "u_anon"; }
+
+let pgs = {}, reviews = {};
+let loaded = false, offline = false;
+let selectedPg = null;
+let revRatings = {};
+
+/* ---------- API ---------- */
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+let lastSig = null;
+async function loadData(quiet){
+  try{
+    const d = await api("/api/data");
+    loaded = true; offline = false;
+    const sig = JSON.stringify(d);
+    if(sig === lastSig){ renderNotices(); return; } /* data same — re-render se animations flash na hon */
+    lastSig = sig;
+    pgs = d.pgs || {}; reviews = d.reviews || {};
+  }catch(_){
+    offline = true;
+  }
+  if(!quiet || !offline) render();
+  else renderNotices();
+}
+
+/* ---------- derived data ---------- */
+function pgStats(pgId){
+  const rs = Object.values(reviews).filter(r => r.pgId === pgId);
+  const s = {count: rs.length, avg: null, dims: {}, flags: {}};
+  if(!rs.length) return s;
+  let dimAvgs = [];
+  for(const d of DIMS){
+    const vals = rs.map(r => Number(r.ratings?.[d.k])).filter(v => v >= 1 && v <= 5);
+    if(vals.length){ s.dims[d.k] = vals.reduce((a,b)=>a+b,0)/vals.length; dimAvgs.push(s.dims[d.k]); }
+  }
+  if(dimAvgs.length) s.avg = dimAvgs.reduce((a,b)=>a+b,0)/dimAvgs.length;
+  for(const f of FLAGS){
+    const n = rs.filter(r => Array.isArray(r.flags) && r.flags.includes(f.k)).length;
+    if(n) s.flags[f.k] = n;
+  }
+  return s;
+}
+const scoreClass = v => v == null ? "sc-none" : v >= 4 ? "sc-good" : v >= 3 ? "sc-warn" : "sc-bad";
+const barColor = v => v >= 4 ? "var(--good)" : v >= 3 ? "var(--warn)" : "var(--bad)";
+const fmt1 = v => (Math.round(v*10)/10).toFixed(1);
+const stars = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+const genderLabel = g => g === "boys" ? "Boys" : g === "girls" ? "Girls" : g === "coed" ? "Co-ed" : "";
+const rupees = n => n ? "₹" + Number(n).toLocaleString("en-IN") : "";
+
+/* ---------- rendering ---------- */
+function renderNotices(){
+  let html = "";
+  if(offline){
+    html = '<div class="banner">Server se connection nahi ban paya. Check karein ki app ka server chal raha hai (npm start), phir page refresh karein.</div>';
+  }
+  $("noticeArea").innerHTML = html;
+}
+
+function renderStats(){
+  const list = Object.values(pgs);
+  const nRev = Object.keys(reviews).length;
+  const cities = new Set(list.map(p => (p.city||"").trim().toLowerCase()).filter(Boolean));
+  const depFlagged = new Set(Object.values(reviews).filter(r => Array.isArray(r.flags) && r.flags.includes("deposit")).map(r => r.pgId)).size;
+  $("statsRow").innerHTML = `
+    <div class="stat"><img class="stat-img" src="/assets/stat-home.png" alt=""><div><b>${list.length}</b><span>PG Listed</span></div></div>
+    <div class="stat"><img class="stat-img" src="/assets/stat-chat.png" alt=""><div><b>${nRev}</b><span>Resident Reviews</span></div></div>
+    <div class="stat"><img class="stat-img" src="/assets/stat-pin.png" alt=""><div><b>${cities.size}</b><span>Cities</span></div></div>
+    <div class="stat"><img class="stat-img" src="/assets/stat-shield.png" alt=""><div><b>${depFlagged}</b><span>PG par Deposit Red-flag</span></div></div>`;
+}
+
+function renderStateFilter(){
+  const sel = $("fState"), cur = sel.value;
+  const used = [...new Set(Object.values(pgs).map(p => p.state).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">Sabhi states</option>' + used.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  sel.value = cur;
+}
+
+const EMPTY_ART = `<img src="/assets/empty-building.png" alt="" width="400" height="200" style="width:100%;height:auto;border-radius:14px;display:block">`;
+
+function renderList(){
+  renderStats(); renderStateFilter();
+  const area = $("listArea");
+  const list = Object.entries(pgs).map(([id,p]) => ({id, ...p, st: pgStats(id)}));
+
+  if(!list.length){
+    if(!loaded && !offline){
+      area.innerHTML = '<div class="empty"><div class="txt"><h3>Load ho raha hai…</h3><p>Community ke PG aur reviews aa rahe hain.</p></div></div>';
+    } else {
+      area.innerHTML = `<div class="empty">
+        <div class="art">${EMPTY_ART}</div>
+        <div class="txt">
+          <h3>Abhi yahan koi PG nahi hai</h3>
+          <p>Yahi shuruaat hai. Jis PG mein aap rahe hain ya reh rahe hain, use add karein aur apna sach-sach review likhein — deposit, khaana, safety, sab. Aapke baad aane wale kisi student ya job seeker ka bahut kuch bach sakta hai.</p>
+          <button class="btn btn-primary" id="emptyAdd">+ Pehla PG add karein</button>
+        </div>
+      </div>`;
+      const b = $("emptyAdd"); if(b) b.addEventListener("click", openPgDialog);
+    }
+    return;
+  }
+
+  const q = $("q").value.trim().toLowerCase();
+  const fs = $("fState").value, fg = $("fGender").value, sort = $("fSort").value;
+  let shown = list.filter(p => {
+    if(fs && p.state !== fs) return false;
+    if(fg && p.gender !== fg) return false;
+    if(q){
+      const hay = [p.name,p.city,p.area,p.state].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  shown.sort((a,b) => {
+    if(sort === "deposit") return (b.st.dims.deposit ?? -1) - (a.st.dims.deposit ?? -1);
+    if(sort === "budget") return (a.rent || Infinity) - (b.rent || Infinity);
+    if(sort === "reviews") return b.st.count - a.st.count;
+    if(sort === "new") return (b.createdAt||0) - (a.createdAt||0);
+    return (b.st.avg ?? -1) - (a.st.avg ?? -1);
+  });
+
+  if(!shown.length){
+    area.innerHTML = '<div class="empty"><div class="txt"><h3>Koi PG match nahi hua</h3><p>Filter ya search badal kar dekhein, ya naya PG add karein.</p></div></div>';
+    return;
+  }
+  area.innerHTML = '<div class="grid">' + shown.map((p, i) => {
+    const flagN = Object.values(p.st.flags).reduce((a,b)=>a+b,0);
+    const dep = p.st.dims.deposit;
+    return `<button class="card" data-pg="${esc(p.id)}" style="animation-delay:${Math.min(i*45,450)}ms">
+      <div class="top">
+        <div style="min-width:0">
+          <h3>${esc(p.name)}</h3>
+          <div class="loc">${esc([p.area,p.city,p.state].filter(Boolean).join(", "))}</div>
+        </div>
+        <div class="score-pill ${scoreClass(p.st.avg)}">${p.st.avg != null ? fmt1(p.st.avg) : "–"}<small>/ 5</small></div>
+      </div>
+      <div class="chips">
+        ${p.gender ? `<span class="chip">${genderLabel(p.gender)}</span>` : ""}
+        ${p.rent ? `<span class="chip">${rupees(p.rent)}/mo</span>` : ""}
+        ${dep != null ? `<span class="chip dep">Deposit wapsi ${fmt1(dep)}/5</span>` : ""}
+        ${flagN ? `<span class="chip flag">⚑ ${flagN} red flag${flagN>1?"s":""}</span>` : ""}
+      </div>
+      <div class="meta"><span>${p.st.count ? p.st.count + " review" + (p.st.count>1?"s":"") : "Abhi koi review nahi"}</span><span>Details →</span></div>
+    </button>`;
+  }).join("") + "</div>";
+  area.querySelectorAll("[data-pg]").forEach(el => el.addEventListener("click", () => openDetail(el.dataset.pg)));
+}
+
+function renderDetail(){
+  if(!selectedPg || !pgs[selectedPg]){ closeDetail(); return; }
+  const p = pgs[selectedPg], st = pgStats(selectedPg);
+  const rs = Object.entries(reviews).filter(([,r]) => r.pgId === selectedPg)
+    .sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0));
+  const mine = rs.find(([,r]) => r.uid === uid) || null;
+
+  $("detailBody").innerHTML = `
+    <div class="detail-head">
+      <div style="min-width:0">
+        <h2>${esc(p.name)}</h2>
+        <div class="loc">${esc([p.area,p.city,p.state].filter(Boolean).join(", "))}</div>
+        <div class="facts">
+          ${p.gender ? `<span class="chip">${genderLabel(p.gender)}</span>` : ""}
+          ${p.rent ? `<span class="chip">Rent ${rupees(p.rent)}/mo</span>` : ""}
+          ${p.deposit ? `<span class="chip">Deposit ${rupees(p.deposit)}</span>` : ""}
+        </div>
+        ${p.notes ? `<p style="color:var(--muted); margin:10px 0 0; max-width:62ch">${esc(p.notes)}</p>` : ""}
+      </div>
+      <div class="score-pill ${scoreClass(st.avg)}" style="font-size:22px; padding:10px 14px">${st.avg != null ? fmt1(st.avg) : "–"}<small>overall / 5</small></div>
+    </div>
+
+    <div class="panel">
+      <h3>Ratings — ${st.count ? st.count + " resident" + (st.count>1?"s":"") + " ke hisaab se" : "abhi koi rating nahi"}</h3>
+      ${DIMS.map(d => {
+        const v = st.dims[d.k];
+        return `<div class="dim"><span>${d.label}</span>
+          <span class="bar"><i data-w="${v ? (v/5*100) : 0}%" style="background:${v ? barColor(v) : "transparent"}"></i></span>
+          <span class="val">${v ? fmt1(v) : "–"}</span></div>`;
+      }).join("")}
+    </div>
+
+    ${Object.keys(st.flags).length ? `<div class="panel">
+      <h3>⚑ Red flags — residents ne report kiya</h3>
+      <div class="flags-list">
+        ${FLAGS.filter(f => st.flags[f.k]).map(f => `<div class="flag-row"><span>${f.label}</span><b>${st.flags[f.k]} ${st.flags[f.k]>1?"logon":"vyakti"} ne</b></div>`).join("")}
+      </div>
+    </div>` : ""}
+
+    <div class="panel">
+      <h3>Reviews</h3>
+      <p style="margin:0 0 14px"><button class="btn btn-primary" id="writeRevBtn">${mine ? "Apna review edit karein" : "Apna review likhein"}</button></p>
+      ${rs.length ? rs.map(([rid,r]) => {
+        const vals = DIMS.map(d => Number(r.ratings?.[d.k])).filter(v => v>=1 && v<=5);
+        const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+        return `<div class="review">
+          <div class="who">
+            <b>${r.uid === uid ? "Aap" : "Resident"}</b>
+            ${avg ? `<span class="stars" aria-label="${fmt1(avg)} out of 5">${stars(avg)}</span>` : ""}
+            ${r.stay ? `<span>• raha: ${esc(r.stay)}</span>` : ""}
+            ${r.createdAt ? `<span>• ${new Date(r.createdAt).toLocaleDateString("en-IN",{month:"short",year:"numeric"})}</span>` : ""}
+          </div>
+          <p>${esc(r.text)}</p>
+          ${Array.isArray(r.flags) && r.flags.length ? `<div class="rflags">${r.flags.map(k => {
+            const f = FLAGS.find(x => x.k === k); return f ? `<span class="chip flag">⚑ ${f.label}</span>` : "";
+          }).join("")}</div>` : ""}
+        </div>`;
+      }).join("") : '<p style="color:var(--muted); margin:0">Is PG ka pehla review aap likh sakte hain.</p>'}
+    </div>`;
+  $("writeRevBtn").addEventListener("click", () => openRevDialog(mine ? mine[1] : null));
+  /* rating bars ko 0 se target tak animate karo */
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll(".dim .bar i").forEach(el => { el.style.width = el.dataset.w; });
+  }));
+}
+
+function render(){
+  renderNotices();
+  if(selectedPg) renderDetail(); else renderList();
+}
+function openDetail(id){
+  selectedPg = id;
+  $("listView").hidden = true; $("detailView").hidden = false;
+  renderDetail();
+  window.scrollTo({top:0});
+}
+function closeDetail(){
+  selectedPg = null;
+  $("detailView").hidden = true; $("listView").hidden = false;
+  renderList();
+}
+
+/* ---------- forms ---------- */
+/* dialog khula ho to peeche ka page scroll na ho (double scrollbar fix) */
+const lockScroll = () => { document.documentElement.style.overflow = "hidden"; };
+const unlockScroll = () => { document.documentElement.style.overflow = ""; };
+
+function openPgDialog(){
+  $("pgErr").textContent = "";
+  $("pgForm").reset();
+  $("pgDialog").showModal();
+  lockScroll();
+}
+async function submitPg(e){
+  e.preventDefault();
+  const err = $("pgErr"); err.textContent = "";
+  const name = $("pName").value.trim(), state = $("pState").value.trim(), city = $("pCity").value.trim();
+  const gender = $("pGender").value;
+  if(!name || !state || !city || !gender){ err.textContent = "Naam, state, city aur type bharna zaroori hai."; return; }
+  const data = {
+    name, state, city,
+    area: $("pArea").value.trim(),
+    gender,
+    rent: Number($("pRent").value) || 0,
+    deposit: Number($("pDeposit").value) || 0,
+    notes: $("pNotes").value.trim(),
+    createdBy: uid
+  };
+  const btn = e.target.querySelector('[type="submit"]'); btn.disabled = true;
+  try{
+    const res = await api("/api/pgs", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)});
+    $("pgDialog").close();
+    await loadData(true);
+    openDetail(res.id);
+  }catch(ex){
+    err.textContent = ex.message || "Save nahi ho paya — thodi der baad try karein.";
+  }finally{ btn.disabled = false; }
+}
+
+function buildRevForm(){
+  $("rateRows").innerHTML = DIMS.map(d => `
+    <div class="rate-row">
+      <span>${d.label}<span class="hint">${d.hint}</span></span>
+      <span class="starpick" data-dim="${d.k}" role="radiogroup" aria-label="${d.label}">
+        ${[1,2,3,4,5].map(n => `<button type="button" data-v="${n}" aria-label="${n} star">★</button>`).join("")}
+      </span>
+    </div>`).join("");
+  $("flagGrid").innerHTML = FLAGS.map(f => `
+    <label class="flag-opt"><input type="checkbox" value="${f.k}" id="fl_${f.k}"><span>${f.label}</span></label>`).join("");
+  document.querySelectorAll(".starpick").forEach(sp => {
+    sp.addEventListener("click", ev => {
+      const b = ev.target.closest("button[data-v]"); if(!b) return;
+      revRatings[sp.dataset.dim] = Number(b.dataset.v);
+      paintStars();
+    });
+  });
+}
+function paintStars(){
+  document.querySelectorAll(".starpick").forEach(sp => {
+    const v = revRatings[sp.dataset.dim] || 0;
+    sp.querySelectorAll("button").forEach(b => b.classList.toggle("on", Number(b.dataset.v) <= v));
+  });
+}
+function openRevDialog(existing){
+  const err = $("revErr"); err.textContent = "";
+  revRatings = existing ? {...existing.ratings} : {};
+  $("revTitle").textContent = existing ? "Apna review edit karein" : "Apna review likhein";
+  $("revForm").reset();
+  $("rText").value = existing?.text || "";
+  $("rStay").value = existing?.stay || "";
+  FLAGS.forEach(f => { const c = $("fl_"+f.k); if(c) c.checked = !!(existing?.flags||[]).includes(f.k); });
+  paintStars();
+  $("revDialog").showModal();
+  lockScroll();
+}
+async function submitRev(e){
+  e.preventDefault();
+  const err = $("revErr"); err.textContent = "";
+  if(!selectedPg){ err.textContent = "PG select nahi hai."; return; }
+  const missing = DIMS.filter(d => !revRatings[d.k]);
+  if(missing.length){ err.textContent = "Har category mein star rating dena zaroori hai (" + missing.map(m=>m.label).join(", ") + ")."; return; }
+  const text = $("rText").value.trim();
+  if(text.length < 20){ err.textContent = "Review thoda detail mein likhein (kam se kam 20 characters)."; return; }
+  const flags = FLAGS.filter(f => $("fl_"+f.k)?.checked).map(f => f.k);
+  const data = { pgId: selectedPg, uid, ratings: {...revRatings}, flags, text, stay: $("rStay").value };
+  const btn = $("revSubmit"); btn.disabled = true;
+  try{
+    await api("/api/reviews", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)});
+    $("revDialog").close();
+    await loadData(true);
+    render();
+  }catch(ex){
+    err.textContent = ex.message || "Save nahi ho paya — thodi der baad try karein.";
+  }finally{ btn.disabled = false; }
+}
+
+/* ---------- tabs & nav ---------- */
+function setTab(name){
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  if(name === "top"){ $("fSort").value = "top"; }
+  if(name === "budget"){ $("fSort").value = "budget"; }
+  if(name === "near"){
+    $("q").placeholder = "Apni city ya area ka naam likhein…";
+    $("q").focus();
+  } else {
+    $("q").placeholder = "PG ka naam, area ya city khojein…";
+  }
+  if(selectedPg) closeDetail(); else renderList();
+}
+
+/* ---------- boot ---------- */
+function wire(){
+  $("statesList").innerHTML = STATES.map(s => `<option value="${s}">`).join("");
+  buildRevForm();
+  $("addPgBtn").addEventListener("click", openPgDialog);
+  $("backBtn").addEventListener("click", closeDetail);
+  $("pgForm").addEventListener("submit", submitPg);
+  $("revForm").addEventListener("submit", submitRev);
+  document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+  ["pgDialog","revDialog"].forEach(id => $(id).addEventListener("close", unlockScroll));
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab)));
+  $("searchBtn").addEventListener("click", () => {
+    if(selectedPg) closeDetail(); else renderList();
+    $("listArea").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  document.querySelectorAll("nav.links a").forEach(a => {
+    a.addEventListener("click", () => {
+      document.querySelectorAll("nav.links a").forEach(x => x.classList.toggle("active", x === a));
+      if(selectedPg && (a.getAttribute("href") === "#top" || a.getAttribute("href") === "#findpg")) closeDetail();
+    });
+  });
+  ["q","fState","fGender","fSort"].forEach(id => {
+    $(id).addEventListener("input", () => { if(!selectedPg) renderList(); });
+  });
+  render();
+}
+wire();
+loadData();
+/* har 20 second mein naye reviews le aao (dialog khula ho to form ko nahi chhedta) */
+setInterval(() => {
+  if(!$("pgDialog").open && !$("revDialog").open) loadData(true);
+}, 20000);
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+/* ---------- install as app ---------- */
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstall = e;
+  $("installBtn").hidden = false;
+});
+$("installBtn").addEventListener("click", async () => {
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  try{ await deferredInstall.userChoice; }catch(_){}
+  deferredInstall = null;
+  $("installBtn").hidden = true;
+});
+window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; });
+</script>
+</body>
+</html>
