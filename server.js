@@ -1,31 +1,24 @@
 "use strict";
-/* PG Saathi — zero-dependency Node server (static files + JSON API + file-backed DB) */
+/* PG Saathi — Node server (static files + JSON API)
+   Storage: PostgreSQL (DATABASE_URL set) ya local JSON file (development) */
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
 
-const ROOT = __dirname;
-const PUBLIC = path.join(ROOT, "public");
-const DATA_FILE = path.join(ROOT, "data", "db.json");
+/* .env load (no dependency) */
+try {
+  for (const line of fs.readFileSync(path.join(__dirname, ".env"), "utf8").split("\n")) {
+    const m = line.match(/^([A-Z_][A-Z0-9_]*)=(.*)$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+  }
+} catch (_) {}
+
+const store = process.env.DATABASE_URL ? require("./store-pg") : require("./store-file");
+const STORE_KIND = process.env.DATABASE_URL ? "PostgreSQL (Supabase)" : "local file (data/db.json)";
+
+const PUBLIC = path.join(__dirname, "public");
 const PORT = process.env.PORT || 3000;
-
-let db = { pgs: {}, reviews: {} };
-try { db = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); } catch (_) {}
-if (!db.pgs) db.pgs = {};
-if (!db.reviews) db.reviews = {};
-fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-
-let saveTimer = null;
-function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const tmp = DATA_FILE + ".tmp";
-    fs.writeFile(tmp, JSON.stringify(db, null, 1), err => {
-      if (!err) fs.rename(tmp, DATA_FILE, () => {});
-    });
-  }, 150);
-}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -35,10 +28,10 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".webmanifest": "application/manifest+json",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
   ".ico": "image/x-icon"
 };
 
-const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 const clean = (v, max) => String(v ?? "").trim().slice(0, max);
 const num = (v, max) => {
   const n = Number(v);
@@ -88,7 +81,7 @@ function validatePg(b) {
 
 function validateReview(b) {
   const pgId = clean(b.pgId, 40);
-  if (!pgId || !db.pgs[pgId]) return null;
+  if (!pgId) return null;
   const ratings = {};
   for (const k of DIM_KEYS) {
     const v = Number(b.ratings && b.ratings[k]);
@@ -111,44 +104,34 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
 
-  /* ---- API ---- */
-  if (p === "/api/data" && req.method === "GET") {
-    return sendJSON(res, 200, { pgs: db.pgs, reviews: db.reviews });
-  }
-  if (p === "/api/pgs" && req.method === "POST") {
-    try {
-      const pg = validatePg(await readBody(req));
+  try {
+    /* ---- API ---- */
+    if (p === "/api/data" && req.method === "GET") {
+      return sendJSON(res, 200, await store.getData());
+    }
+    if (p === "/api/pgs" && req.method === "POST") {
+      let body;
+      try { body = await readBody(req); } catch (_) { return sendJSON(res, 400, { error: "Invalid request" }); }
+      const pg = validatePg(body);
       if (!pg) return sendJSON(res, 400, { error: "Naam, state, city aur type zaroori hai." });
-      const id = newId();
-      db.pgs[id] = pg;
-      save();
+      const id = await store.addPg(pg);
       return sendJSON(res, 200, { id });
-    } catch (_) { return sendJSON(res, 400, { error: "Invalid request" }); }
-  }
-  if (p === "/api/reviews" && req.method === "POST") {
-    try {
-      const rev = validateReview(await readBody(req));
-      if (!rev) return sendJSON(res, 400, { error: "Review poora bharein: har rating + kam se kam 20 characters." });
-      // one review per user per PG: upsert
-      let id = null;
-      if (rev.uid) {
-        for (const [rid, r] of Object.entries(db.reviews)) {
-          if (r.pgId === rev.pgId && r.uid && r.uid === rev.uid) { id = rid; break; }
-        }
+    }
+    if (p === "/api/reviews" && req.method === "POST") {
+      let body;
+      try { body = await readBody(req); } catch (_) { return sendJSON(res, 400, { error: "Invalid request" }); }
+      const rev = validateReview(body);
+      if (!rev || !(await store.hasPg(rev.pgId))) {
+        return sendJSON(res, 400, { error: "Review poora bharein: har rating + kam se kam 20 characters." });
       }
-      if (id) {
-        rev.createdAt = db.reviews[id].createdAt || rev.createdAt;
-        rev.editedAt = Date.now();
-        db.reviews[id] = rev;
-      } else {
-        id = newId();
-        db.reviews[id] = rev;
-      }
-      save();
+      const id = await store.upsertReview(rev);
       return sendJSON(res, 200, { id });
-    } catch (_) { return sendJSON(res, 400, { error: "Invalid request" }); }
+    }
+    if (p.startsWith("/api/")) return sendJSON(res, 404, { error: "Not found" });
+  } catch (err) {
+    console.error("API error:", err.message);
+    return sendJSON(res, 500, { error: "Server mein dikkat aa gayi — thodi der baad try karein." });
   }
-  if (p.startsWith("/api/")) return sendJSON(res, 404, { error: "Not found" });
 
   /* ---- static ---- */
   let file = p === "/" ? "/index.html" : p;
@@ -172,16 +155,21 @@ server.on("error", err => {
   throw err;
 });
 
-server.listen(PORT, () => {
-  const nets = os.networkInterfaces();
-  let lan = null;
-  for (const list of Object.values(nets)) {
-    for (const n of list || []) {
-      if (n.family === "IPv4" && !n.internal) { lan = n.address; break; }
+store.init().then(() => {
+  server.listen(PORT, () => {
+    const nets = os.networkInterfaces();
+    let lan = null;
+    for (const list of Object.values(nets)) {
+      for (const n of list || []) {
+        if (n.family === "IPv4" && !n.internal) { lan = n.address; break; }
+      }
+      if (lan) break;
     }
-    if (lan) break;
-  }
-  console.log("PG Saathi chal raha hai:");
-  console.log("  Computer par : http://localhost:" + PORT);
-  if (lan) console.log("  Phone par (same WiFi): http://" + lan + ":" + PORT);
+    console.log("PG Saathi chal raha hai (storage: " + STORE_KIND + "):");
+    console.log("  Computer par : http://localhost:" + PORT);
+    if (lan) console.log("  Phone par (same WiFi): http://" + lan + ":" + PORT);
+  });
+}).catch(err => {
+  console.error("Database se connect nahi ho paya:", err.message);
+  process.exit(1);
 });
